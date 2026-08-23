@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  phone        String
+  momoNumber   String?
+  openHour     Int      @default(9) // 24h clock, e.g. 9 = 9:00
+  closeHour    Int      @default(18) // e.g. 18 = 18:00
+  passwordHash String? // set via scripts/set-password.ts — see README
+  createdAt    DateTime @default(now())
+
+  services Service[]
+  bookings Booking[]
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  businessId      String
+  business        Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name            String
+  durationMinutes Int
+  price           Decimal  @db.Decimal(10, 2)
+  depositAmount   Decimal  @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+
+  bookings Booking[]
+
+  @@index([businessId])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  businessId        String
+  business          Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  serviceId         String
+  service           Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  customerName      String
+  customerPhone     String
+  customerEmail     String?
+  startTime         DateTime
+  endTime           DateTime
+  status            BookingStatus @default(PENDING)
+  depositAmount     Decimal       @db.Decimal(10, 2)
+  depositPaid       Boolean       @default(false)
+  paystackReference String        @unique
+  reminderSentAt    DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([businessId, startTime])
+  @@index([status, startTime, reminderSentAt])
+}

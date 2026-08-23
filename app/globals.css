@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #171a19;
+  --color-paper: #f6f7f4;
+  --color-teal: #0e6b5c;
+  --color-teal-dark: #0a5348;
+  --color-gold: #e8a33d;
+  --color-rust: #c1502e;
+  --color-line: #dde2db;
+
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+/* --- Ticket stub: the one recurring visual motif in this app ---
+   Booking a slot is claiming a ticket for a piece of time, so time slots,
+   service cards, and dashboard booking rows are all rendered as ticket
+   stubs — a card with small notches cut into the left/right edges, as if
+   torn from a longer roll. Used for roomier, single-column cards; the
+   dense time-slot grid uses the simpler .slot-chip instead so notches
+   don't collide between tightly packed neighbors. */
+.ticket-stub {
+  position: relative;
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+}
+
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  transform: translateY(-50%);
+}
+
+.ticket-stub::before {
+  left: -7px;
+}
+
+.ticket-stub::after {
+  right: -7px;
+}
+
+.ticket-perforation {
+  border-left: 2px dashed var(--color-line);
+}
+
+.slot-chip {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: white;
+}
+
+.slot-chip:hover {
+  border-color: var(--color-teal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stub-select-transition {
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      border-color 150ms ease;
+  }
+}
